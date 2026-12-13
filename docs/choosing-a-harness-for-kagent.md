@@ -1,11 +1,12 @@
-# Managed or bring your own harness on kagent 1.x? We measured both
+# Running Hermes on Kubernetes? What fits on kagent instead
 
 Platform Engineering | December 2026
 
-Every agent on [kagent](https://github.com/kagent-dev/kagent) 1.x with [Agent Substrate](https://github.com/agent-substrate/substrate) runs inside a harness. The harness is the container image that holds the agent loop. kagent ships a managed harness and lets you bring your own (BYO). We built a small BYO harness, ran it next to the managed one on a live cluster, and measured both. We also looked at Hermes Agent, a third option that is not a kagent harness. The project targets a laptop, a small VPS or Docker, and its README and install page do not mention Kubernetes, so we ran it as a plain Deployment next to the cluster's agents as an experiment.
+Teams that try [Hermes Agent](https://github.com/NousResearch/hermes-agent) next to [kagent](https://github.com/kagent-dev/kagent) keep asking two things: can we run Hermes on Kubernetes, and does kagent fit that? The short answer is that most agents do not need Hermes's heavy runtime. The managed kagent harness, or a small bring your own (BYO) harness, usually fits better and costs less. Every agent on kagent 1.x with [Agent Substrate](https://github.com/agent-substrate/substrate) runs inside a harness, the container image that holds the agent loop. We ran Hermes as a plain Kubernetes Deployment, built a small BYO harness, and measured both next to the managed harness on a live cluster. Hermes is not a kagent harness. Its README and install page target a laptop, a small VPS or Docker and do not mention Kubernetes, so this was an experiment, not a supported setup.
 
 ## In short
 
+- **Hermes on Kubernetes is possible, but it is the heavy option.** It ran as a plain Deployment outside the sandbox: a 1,175 MB image, about 18 s per reply and about $0.032 per message in our runs, against 1.7 to 2.0 s and $0.0066 for the managed harness. Choose it only when you need its chat channels and cron.
 - **Start with the managed harness.** It needs no image of your own. Move to BYO when you need your own loop, language or framework.
 - **The prompt and the model choice drive the cost.** In a controlled run of 15 identical messages, managed cost $0.0066 per message, BYO on Sonnet $0.0009, and BYO with a cheap model on the classification step $0.0004. The managed prompt is about 2,900 tokens a call. Ours is 40 to 70.
 - **State survives, memory does not.** Files in `/data` come back after every message. Process memory does not.
@@ -208,7 +209,7 @@ The Agent points at it with `harnessRef`. The API rejects an image referenced by
 
 ## Conclusion
 
-Pick by the job, not by the name. Each option fits a different job, and the numbers show where the line falls.
+So, can you run Hermes on Kubernetes, and does kagent help? You can run it as a plain Deployment, but kagent's sandbox, snapshots and worker pool do not apply to it. What kagent offers instead is two harnesses that cover most agents with less weight. Pick by the job, not by the name. Each option fits a different job, and the numbers show where the line falls.
 
 | The numbers that decide | Managed `kagent` | BYO (ours) | Hermes Agent |
 |---|---|---|---|

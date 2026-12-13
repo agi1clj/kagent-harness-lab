@@ -4,7 +4,7 @@ Measurements of the managed `kagent` harness, a bring your own (BYO) harness and
 
 ## Scope and value
 
-**The question.** You run agents on kagent 1.x with Agent Substrate. Which harness should an agent use: the managed `kagent` harness, your own (BYO), or Hermes Agent?
+**The question.** Can I run Hermes Agent on Kubernetes, and does kagent fit that? Behind it sits a wider one for anyone running agents on kagent 1.x with Agent Substrate: which harness should an agent use, the managed `kagent` harness, your own (BYO), or Hermes?
 
 **What you get.**
 - A decision table with measured numbers: reply time, cost per message, image size, memory, scan findings and what you maintain.
