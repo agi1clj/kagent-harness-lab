@@ -8,7 +8,7 @@ Teams that try [Hermes Agent](https://github.com/NousResearch/hermes-agent) next
 
 - **Hermes on Kubernetes is possible, but it is the heavy option.** It ran as a plain Deployment outside the sandbox: a 1,175 MB image, about 18 s per reply and about $0.032 per message in our runs, against 1.7 to 2.0 s and $0.0066 for the managed harness. Choose it only when you need its chat channels and cron.
 - **Start with the managed harness.** It needs no image of your own. Move to BYO when you need your own loop, language or framework.
-- **The prompt and the model choice drive the cost.** In a controlled run of 15 identical messages, managed cost $0.0066 per message, BYO on Sonnet $0.0009, and BYO with a cheap model on the classification step $0.0004. The managed prompt is about 2,900 tokens a call. Ours is 40 to 70.
+- **The prompt and the model choice drive the cost.** In a controlled run of 15 identical messages, managed cost $0.0066 per message, BYO on Sonnet $0.0009, and BYO with a cheap model on the classification step $0.0004 (Claude Haiku 5.5 decides what kind of message it is, Sonnet writes the answer). The managed prompt is about 2,900 tokens a call. Ours is 40 to 70.
 - **State survives, memory does not.** Files in `/data` come back after every message. Process memory does not.
 - **Budget for the platform.** Every message costs 0.84 to 0.97 s before any model work, and 2 of 30 new conversations were rejected even at low load.
 
@@ -88,7 +88,7 @@ Those untagged calls were attributed by client library and time, so treat them a
 
 The prompt drives the price, so the savings come from sending less and from sending it to a cheaper model. In order of expected size:
 
-1. **Route each step to the cheapest model that can do it.** In BYO, the classification call can run on a small model and only the answer on a larger one. In our run this cut cost per message by 58 percent. Part of that came from the small model obeying a short output instruction that Sonnet ignored, so a hard output cap on the big model would also capture some of the saving. The managed harness uses one model per agent.
+1. **Route each step to the cheapest model that can do it.** In BYO, the classification call can run on a small model and only the answer on a larger one. In our run, Claude Haiku 5.5 labelled each message (for example `greeting` or `question`) and Claude Sonnet 5.5 wrote the reply. In our run this cut cost per message by 58 percent. Part of that came from the small model obeying a short output instruction that Sonnet ignored, so a hard output cap on the big model would also capture some of the saving. The managed harness uses one model per agent.
 2. **Skip the model call when code can decide.** A fixed branch in a BYO workflow saves a whole call, and its latency with it (1.7 to 1.9 s for a tool call, against 3.1 to 3.3 s in managed).
 3. **Trim the managed prompt.** Fewer tools and a shorter system prompt cut the roughly 2,900 tokens a call carries. This needs no BYO and is the cheapest fix.
 4. **Use prompt caching.** Both harnesses can set cache points. An earlier internal tagging study saw the price per million tokens fall 45 percent after we added them, and we believe caching was the cause. Our spend log has no cache token counts, so we cannot prove it.

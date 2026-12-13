@@ -1135,17 +1135,17 @@ opened. The complete license is preserved in
         <!-- Legend -->
         <g data-legend="">
           <text x="20" y="304" class="t-primary" font-size="12" font-weight="650">Legend</text>
-          <g data-legend-semantic-kind="backend" data-legend-x="20" data-legend-baseline="324" data-legend-width="95">
+          <g data-legend-semantic-kind="backend" data-legend-x="20" data-legend-baseline="324" data-legend-width="81">
             <rect x="20" y="316" width="14" height="9" rx="2" class="c-backend" stroke-width="1"/>
-            <text x="42" y="324" class="t-muted" font-size="7.5" font-weight="500">Agent logic</text>
+            <text x="42" y="324" class="t-muted" font-size="7.5" font-weight="500">Question</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-x="122" data-legend-baseline="324" data-legend-width="71">
-            <rect x="122" y="316" width="14" height="9" rx="2" class="c-security" stroke-width="1"/>
-            <text x="144" y="324" class="t-muted" font-size="7.5" font-weight="500">Policy</text>
+          <g data-legend-semantic-kind="security" data-legend-x="108" data-legend-baseline="324" data-legend-width="109">
+            <rect x="108" y="316" width="14" height="9" rx="2" class="c-security" stroke-width="1"/>
+            <text x="130" y="324" class="t-muted" font-size="7.5" font-weight="500">Outside kagent</text>
           </g>
-          <g data-legend-semantic-kind="cloud" data-legend-x="200" data-legend-baseline="324" data-legend-width="104">
-            <rect x="200" y="316" width="14" height="9" rx="2" class="c-cloud" stroke-width="1"/>
-            <text x="222" y="324" class="t-muted" font-size="7.5" font-weight="500">Cloud service</text>
+          <g data-legend-semantic-kind="cloud" data-legend-x="224" data-legend-baseline="324" data-legend-width="109">
+            <rect x="224" y="316" width="14" height="9" rx="2" class="c-cloud" stroke-width="1"/>
+            <text x="246" y="324" class="t-muted" font-size="7.5" font-weight="500">Fits on kagent</text>
           </g>
         </g>
       </svg>
