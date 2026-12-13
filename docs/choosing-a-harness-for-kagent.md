@@ -12,6 +12,8 @@ Teams that try [Hermes Agent](https://github.com/NousResearch/hermes-agent) next
 - **State survives, memory does not.** Files in `/data` come back after every message. Process memory does not.
 - **Budget for the platform.** Every message costs 0.84 to 0.97 s before any model work, and 2 of 30 new conversations were rejected even at low load.
 
+*Run on our own platform. Tested on kagent 1.0.2 in December 2026. We have no affiliation with the kagent project.*
+
 ![Cost per message for the managed harness, BYO and Hermes](images/cost-per-message.svg)
 
 These are field notes from one cluster, not a benchmark. The official kagent docs describe these options but publish no latency, cost or memory figures, so these numbers are new. Latency figures use five to nine messages each.
@@ -23,7 +25,7 @@ These are field notes from one cluster, not a benchmark. The official kagent doc
 | Platform | kagent [1.0.2](https://github.com/kagent-dev/kagent/releases/tag/v1.0.2), Agent Substrate, gVisor sandbox |
 | Cluster | One EKS cluster with a shared worker pool. For the node tests we added a temporary second pool, then removed it. |
 | Model | Claude Sonnet 5.5 through a LiteLLM route, the same for every agent unless noted |
-| Agents | Managed, our BYO harness (Go, one fixed workflow, one MCP tool), the upstream BYO test server, the `claude` and `codex` harnesses, and Hermes Agent as a separate Deployment |
+| Agents | Managed, our BYO harness (Go, one fixed workflow, one MCP tool), the upstream BYO test server, the `claude` and `codex` harnesses, and Hermes Agent v1.0.3 as a separate Deployment |
 
 Our BYO harness is small, so it does less than the managed runtime.
 
@@ -44,7 +46,7 @@ Our BYO harness is small, so it does less than the managed runtime.
 | Setup | One Harness field | Build an image, pin the digest, write the Harness | A Deployment you run, plus network rules |
 | Take it when | Tools, memory, skills and A2A are enough | You need your own loop, language or framework | You need chat channels and cron |
 
-Hermes pulled its image in 43 s on a fresh node. Its supervisor idled at 32 to 34 MiB. A one shot reply took 17.9 to 18.4 s over 8 timed runs, with a median of 18.1 s, after a 47 s warm-up run. The 18 s is mostly Hermes restarting its runtime on every `--oneshot` call, so a long running session would be faster, and we did not measure one. Its memory peaked at 666 MiB during a reply and at about 1.2 GiB at cold start, and the container was killed for memory at a 1 GiB limit. To measure it we had to add an ingress rule for one pod on the LiteLLM service, because the service accepts calls only from approved namespaces. We removed the rule afterwards.
+Hermes pulled its image in 43 s on a fresh node. Its supervisor idled at 32 to 34 MiB. Eight timed one shot runs took 17.9 to 18.8 s, with a median of 18.1 s, after a 47 s warm-up run. Five returned answer text. Three returned only a session ID line, so the time is that of the call, and we did not find out why those three were empty. The 18 s is mostly Hermes restarting its runtime on every `--oneshot` call, so a long running session would be faster, and we did not measure one. Its memory peaked at 666 MiB during a reply and at about 1.2 GiB at cold start, and the container was killed for memory at a 1 GiB limit. To measure it we had to add an ingress rule for one pod on the LiteLLM service, because the service accepts calls only from approved namespaces. We removed the rule afterwards.
 
 ## What a message costs in time
 
@@ -208,12 +210,14 @@ The Agent points at it with `harnessRef`. The API rejects an image referenced by
 
 - A Hermes tool call, and a long running Hermes session. Our 18 s figure is for one shot runs only.
 - Any cluster other than ours, any model other than Claude Sonnet 5.5 (and Haiku for the classifier), and any kagent release other than 1.0.2.
+- Why 3 of our 8 Hermes runs returned no answer text.
 - Large samples. Latency figures use five to nine messages, and the cost run used 15.
 - Prompt caching. We believe it saves money, but our spend log has no cache token counts.
 - Real agent prompts. Ours are small, so the cost gap between managed and BYO will be smaller for a real agent.
 
 ## Reproduce it
 
+- Raw data: [`data/`](../data) holds every timed message from the cost run, the eight Hermes runs, and the summary table behind the cost figures.
 - Sizes: `docker buildx imagetools inspect --raw <image>`. Vulnerabilities: `trivy image --image-src remote --scanners vuln <image>`.
 - Build: use `go/core/test/byoa2a/main.go` from the kagent repository on a static base. Our workflow harness, Dockerfile and test scripts are in the [`harness/`](../harness) folder of this repository.
 - Messages: send an A2A `SendMessage` to `POST /agents/<namespace>/<agent>` on the controller, with headers `A2A-Version: 1.0` and `X-User-Id`. Leave out `contextId` on the first message, then reuse the one in the reply.
@@ -237,5 +241,7 @@ Our reading is that Hermes is built for one person's laptop or VPS, not for a sh
 - With BYO, build a small non root image with no shell, pin it by digest, and retest it on every kagent upgrade.
 - BYO cost about 7 times less per message than managed in our controlled run, mainly because its prompt is small. A cheap model on the classification step cut BYO cost by another 58 percent, which makes it about 17 times less than managed. Those two savings, and skipping calls that code can decide, need your own loop.
 - The isolation held in every probe: no secret in the sandbox, no public DNS, a gVisor kernel.
+
+*Last verified: December 2026 on kagent 1.0.2. Changes after publication: none yet.*
 
 Sources: [kagent](https://github.com/kagent-dev/kagent), [kagent docs](https://kagent.dev/docs), [Agent Substrate](https://github.com/agent-substrate/substrate), [kagent's Substrate releases](https://github.com/kagent-dev/substrate), [A2A specification](https://a2a-protocol.org/latest/specification/), [Hermes Agent](https://github.com/NousResearch/hermes-agent), [Trivy](https://github.com/aquasecurity/trivy), [gVisor](https://gvisor.dev).

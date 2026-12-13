@@ -1,0 +1,46 @@
+setup,prompt,seconds
+cost-managed,Say hello in five words.,2.31
+cost-managed,Say hello in five words.,2.17
+cost-managed,Say hello in five words.,1.79
+cost-managed,Say hello in five words.,1.85
+cost-managed,Say hello in five words.,1.96
+cost-managed,Say hello in five words.,1.98
+cost-managed,Say hello in five words.,1.82
+cost-managed,Say hello in five words.,1.83
+cost-managed,Say hello in five words.,1.71
+cost-managed,Say hello in five words.,1.88
+cost-byo-sonnet,Say hello in five words.,2.55
+cost-byo-sonnet,Say hello in five words.,2.53
+cost-byo-sonnet,Say hello in five words.,2.35
+cost-byo-sonnet,Say hello in five words.,2.44
+cost-byo-sonnet,Say hello in five words.,2.29
+cost-byo-sonnet,Say hello in five words.,2.37
+cost-byo-sonnet,Say hello in five words.,2.27
+cost-byo-sonnet,Say hello in five words.,2.39
+cost-byo-sonnet,Say hello in five words.,2.23
+cost-byo-sonnet,Say hello in five words.,2.44
+cost-byo-mix,Say hello in five words.,2.04
+cost-byo-mix,Say hello in five words.,1.89
+cost-byo-mix,Say hello in five words.,1.94
+cost-byo-mix,Say hello in five words.,1.99
+cost-byo-mix,Say hello in five words.,2.10
+cost-byo-mix,Say hello in five words.,1.90
+cost-byo-mix,Say hello in five words.,1.82
+cost-byo-mix,Say hello in five words.,1.88
+cost-byo-mix,Say hello in five words.,1.96
+cost-byo-mix,Say hello in five words.,2.04
+cost-managed,"In one sentence, what is a Kubernetes pod?",2.23
+cost-managed,"In one sentence, what is a Kubernetes pod?",2.08
+cost-managed,"In one sentence, what is a Kubernetes pod?",1.97
+cost-managed,"In one sentence, what is a Kubernetes pod?",1.96
+cost-managed,"In one sentence, what is a Kubernetes pod?",1.94
+cost-byo-sonnet,"In one sentence, what is a Kubernetes pod?",2.08
+cost-byo-sonnet,"In one sentence, what is a Kubernetes pod?",2.17
+cost-byo-sonnet,"In one sentence, what is a Kubernetes pod?",2.16
+cost-byo-sonnet,"In one sentence, what is a Kubernetes pod?",2.26
+cost-byo-sonnet,"In one sentence, what is a Kubernetes pod?",2.26
+cost-byo-mix,"In one sentence, what is a Kubernetes pod?",2.00
+cost-byo-mix,"In one sentence, what is a Kubernetes pod?",1.98
+cost-byo-mix,"In one sentence, what is a Kubernetes pod?",2.09
+cost-byo-mix,"In one sentence, what is a Kubernetes pod?",2.10
+cost-byo-mix,"In one sentence, what is a Kubernetes pod?",2.06
