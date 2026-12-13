@@ -1,0 +1,7 @@
+prompt,setup,model_calls,prompt_tokens,completion_tokens,cost_per_message_usd,median_seconds
+hello,managed,10,28690,133,0.0065,1.86
+hello,byo_sonnet_both_steps,20,660,747,0.001,2.38
+hello,byo_haiku_classifies_sonnet_answers,20,660,180,0.0002,1.95
+pod_question,managed,5,14395,269,0.0069,1.97
+pod_question,byo_sonnet_both_steps,10,430,294,0.0008,2.17
+pod_question,byo_haiku_classifies_sonnet_answers,10,430,295,0.0007,2.06
