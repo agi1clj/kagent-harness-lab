@@ -84,7 +84,7 @@ Over the whole lab window, the spend log also priced the other harnesses per cal
 
 Those untagged calls were attributed by client library and time, so treat them as an estimate.
 
-## Where tokens can be saved
+### Where tokens can be saved
 
 The prompt drives the price, so the savings come from sending less and from sending it to a cheaper model. In order of expected size:
 
@@ -121,7 +121,7 @@ The restore stays flat at about 0.4 s. The checkpoint grows with the volume, bec
 
 **Restore on another node.** An actor stays on one node. In 61 restores none moved, and replacing a worker pod did not move one: the node keeps the snapshot. After we deleted the node, three actors with 200 MB restored from S3 in 1.4 to 2.1 s (0.7 to 0.8 s of download), against 0.4 to 0.6 s locally. The first message took 2.2 to 3.8 s. We would keep `/data` small.
 
-## Limits you will meet
+## Limits you will meet, and the other harness types
 
 **Sandbox.** We probed from inside a live BYO actor, and again through the `claude` harness, which kagent ships and which runs in the same worker pool.
 
@@ -154,7 +154,7 @@ The isolation rows match. The differences come from the harness image. These ran
 
 A failed golden build retries with a growing delay, from 13 s to over 4 minutes. For a wrong command you must read the platform logs. A lab worker pool without the `kagent.dev/worker-pool-name` label was never chosen, and the only message was `no worker has room for the actor`.
 
-## Other harness types and memory
+### Other harness types and memory
 
 The `claude` and `codex` harnesses take an empty `spec.claude: {}` or `spec.codex: {}`, and the credential comes from the Agent's model config. Both answered through our LiteLLM route, and both reached Ready, so their golden snapshots built. Warm messages took about 5.1 s (claude) and 3.9 s (codex), five each.
 
@@ -236,8 +236,6 @@ Our reading is that Hermes is built for one person's laptop or VPS, not for a sh
 
 - With BYO, build a small non root image with no shell, pin it by digest, and retest it on every kagent upgrade.
 - BYO cost about 7 times less per message than managed in our controlled run, mainly because its prompt is small. A cheap model on the classification step cut BYO cost by another 58 percent, which makes it about 17 times less than managed. Those two savings, and skipping calls that code can decide, need your own loop.
-- Files in `/data` survive every message and restore in about 0.4 s. Process memory does not survive. Keep `/data` small, because a restore on a new node downloads it.
-- Plan for 0.84 to 0.97 s of platform time per message, for rejected sessions at low load, and for a 1.4 to 2.1 s restore after a node loss.
 - The isolation held in every probe: no secret in the sandbox, no public DNS, a gVisor kernel.
 
 Sources: [kagent](https://github.com/kagent-dev/kagent), [kagent docs](https://kagent.dev/docs), [Agent Substrate](https://github.com/agent-substrate/substrate), [kagent's Substrate releases](https://github.com/kagent-dev/substrate), [A2A specification](https://a2a-protocol.org/latest/specification/), [Hermes Agent](https://github.com/NousResearch/hermes-agent), [Trivy](https://github.com/aquasecurity/trivy), [gVisor](https://gvisor.dev).
