@@ -1,0 +1,15 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: lab-codex-model-config
+  namespace: <runtime-namespace>
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  provider: OpenAI
+  model: global.openai.gpt-6.2-sol
+  apiKeySecret: kagent-llm-credentials
+  apiKeySecretKey: BEDROCK_GATEWAY_API_KEY
+  openAI:
+    apiFormat: responses
+    baseUrl: http://litellm.<llm-namespace>.svc.cluster.local:4000/v1

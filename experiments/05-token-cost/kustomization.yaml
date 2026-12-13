@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: <runtime-namespace>
+resources:
+  - agent-cost-byo-mix.yaml
+  - agent-cost-byo-sonnet.yaml
+  - agent-cost-managed.yaml
+  - harness-cost-byo-mix.yaml
+  - harness-cost-byo-sonnet.yaml
+  - harness-cost-managed.yaml
+  - modelconfig-cost-byo-mix.yaml
+  - modelconfig-cost-byo-sonnet.yaml
+  - modelconfig-cost-managed.yaml

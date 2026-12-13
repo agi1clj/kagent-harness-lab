@@ -1,0 +1,23 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: lab-memory
+  namespace: <runtime-namespace>
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    example.com/cost-center: example-team
+    example.com/owner: group:default/example-team
+  labels:
+    example.com/lifecycle: experimental
+    example.com/agent: lab-memory
+spec:
+  harnessRef:
+    name: lab-memory
+  template:
+    inline:
+      description: "Lab agent with long term memory."
+      modelConfig:
+        name: sonnet-litellm-model-config
+      systemPrompt: |
+        You are lab-memory, a test agent. Answer in one short sentence.
+        Save facts the user tells you to memory. Search memory before you say you do not know.

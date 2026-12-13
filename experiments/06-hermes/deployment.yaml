@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hermes-lab
+  namespace: <runtime-namespace>
+  labels:
+    app: hermes-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hermes-lab
+  template:
+    metadata:
+      labels:
+        app: hermes-lab
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      nodeSelector:
+        workload-tier: apps
+        environment: lab
+      tolerations:
+        - key: environment
+          operator: Equal
+          value: lab
+          effect: NoSchedule
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+        fsGroup: 10000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: hermes
+          image: nousresearch/hermes-agent:v1.0.3@sha256:<digest>
+          args: ["sleep", "infinity"]
+          env:
+            - name: HERMES_HOME
+              value: /opt/data/home
+            - name: HERMES_WRITE_SAFE_ROOT
+              value: /opt/data/home
+            - name: HERMES_INFERENCE_PROVIDER
+              value: custom
+            - name: OPENAI_BASE_URL
+              value: http://litellm.<llm-namespace>.svc.cluster.local:4000/v1
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kagent-llm-credentials
+                  key: BEDROCK_GATEWAY_API_KEY
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              cpu: "1"
+              memory: 3Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+            - name: tmp
+              mountPath: /tmp
+            - name: run
+              mountPath: /run
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: run
+          emptyDir:
+            medium: Memory

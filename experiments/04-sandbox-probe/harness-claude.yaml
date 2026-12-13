@@ -1,0 +1,14 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: lab-probe-claude
+  namespace: <runtime-namespace>
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  claude: {}
+  substrate:
+    workerPoolRef:
+      name: kagent
+    snapshotPolicy:
+      location: s3://<snapshot-bucket>/kagent/

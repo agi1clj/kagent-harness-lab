@@ -1,0 +1,17 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: cost-managed
+  namespace: <runtime-namespace>
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  kagent:
+    compaction:
+      tokenThreshold: 2000
+      eventRetentionSize: 4
+  substrate:
+    workerPoolRef:
+      name: kagent
+    snapshotPolicy:
+      location: s3://<snapshot-bucket>/kagent/

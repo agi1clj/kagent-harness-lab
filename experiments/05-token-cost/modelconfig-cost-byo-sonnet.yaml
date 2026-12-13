@@ -1,0 +1,16 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: cost-byo-sonnet-model-config
+  namespace: <runtime-namespace>
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  provider: OpenAI
+  model: eu.anthropic.claude-sonnet-5-5
+  apiKeySecret: kagent-llm-credentials
+  apiKeySecretKey: BEDROCK_GATEWAY_API_KEY
+  defaultHeaders:
+    x-litellm-tags: "agent:cost-byo-sonnet"
+  openAI:
+    baseUrl: http://litellm.<llm-namespace>.svc.cluster.local:4000/v1

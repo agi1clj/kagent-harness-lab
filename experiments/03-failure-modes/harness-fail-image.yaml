@@ -1,0 +1,17 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: Harness
+metadata:
+  name: lab-fail-image
+  namespace: <runtime-namespace>
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  byo: {}
+  workload:
+    image: <registry>/substrate-kagent-byolab@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    command: ["/app"]
+  substrate:
+    workerPoolRef:
+      name: kagent
+    snapshotPolicy:
+      location: s3://<snapshot-bucket>/kagent/

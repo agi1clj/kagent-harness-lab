@@ -1,0 +1,27 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: lab-byo-x
+  namespace: <runtime-namespace>
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    example.com/cost-center: example-team
+    example.com/owner: group:default/example-team
+  labels:
+    example.com/lifecycle: experimental
+    example.com/agent: lab-byo-x
+spec:
+  harnessRef:
+    name: lab-byo-x
+  template:
+    inline:
+      description: "Lab BYO harness: one model call and a turn counter."
+      modelConfig:
+        name: sonnet-litellm-model-config
+      tools:
+        - mcp:
+            server:
+              kind: RemoteMCPServer
+              name: k8s-mcp
+            tools:
+              - pods_list_in_namespace

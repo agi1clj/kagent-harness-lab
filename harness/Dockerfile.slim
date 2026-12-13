@@ -1,0 +1,21 @@
+FROM --platform=$BUILDPLATFORM cgr.dev/chainguard/go:latest@sha256:5369471bc1326809bb83b8ca6cbf18134d459fd01ffac286984c767cf7043e35 AS builder
+ARG TARGETARCH
+ARG BUILD_PACKAGE
+WORKDIR /workspace
+COPY go.mod go.sum .
+COPY api/ api/
+COPY core/ core/
+COPY adk/ adk/
+COPY harness/ harness/
+COPY pkg/ pkg/
+RUN --mount=type=cache,target=/root/go/pkg/mod,rw \
+    --mount=type=cache,target=/root/.cache/go-build,rw \
+    CGO_ENABLED=0 GOOS=linux GOARCH=${TARGETARCH} go build -trimpath -ldflags "-s -w" -o /app "$BUILD_PACKAGE" && \
+    mkdir -p /out/config /out/data/kagent/bootstrap /out/home/kagent /out/run/secrets/tokens /out/tmp
+
+FROM cgr.dev/chainguard/static:latest@sha256:9616212efb30553fb3426d2ce6dc82ff0c0199b209052683a76401331b654b80
+COPY --from=builder /app /app
+COPY --from=builder --chown=65532:65532 /out/ /
+USER 65532:65532
+ENV HOME=/home/kagent
+ENTRYPOINT ["/app"]

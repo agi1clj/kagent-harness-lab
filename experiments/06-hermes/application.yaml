@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kagent-lab-hermes
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+  labels:
+spec:
+  project: workloads
+  sources:
+    - repoURL: <your-gitops-repo-url>
+      targetRevision: main
+      path: workloads/config/kagent-lab/hermes
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: <runtime-namespace>
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - PruneLast=true

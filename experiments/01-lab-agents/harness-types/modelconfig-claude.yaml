@@ -1,0 +1,14 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: lab-claude-model-config
+  namespace: <runtime-namespace>
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  provider: Anthropic
+  model: eu.anthropic.claude-haiku-5-5
+  apiKeySecret: kagent-llm-credentials
+  apiKeySecretKey: BEDROCK_GATEWAY_API_KEY
+  anthropic:
+    baseUrl: http://litellm.<llm-namespace>.svc.cluster.local:4000

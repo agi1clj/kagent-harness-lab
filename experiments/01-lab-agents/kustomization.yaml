@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: <runtime-namespace>
+resources:
+  - harness-byo.yaml
+  - harness-byo-floor.yaml
+  - harness-managed.yaml
+  - agent-byo.yaml
+  - agent-byo-floor.yaml
+  - agent-managed.yaml
+  - harness-types
+  - memory

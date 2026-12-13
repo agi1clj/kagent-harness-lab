@@ -1,0 +1,36 @@
+apiVersion: ate.dev/v1
+kind: WorkerPool
+metadata:
+  name: kagent-lab
+  namespace: <runtime-namespace>
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    example.com/lifecycle: experimental
+    kagent.dev/worker-pool-name: kagent-lab
+    kagent.dev/worker-pool-namespace: <runtime-namespace>
+spec:
+  replicas: 2
+  workerImage: ghcr.io/agent-substrate/substrate/ateworker-gvisor:v1.0.1
+  sandboxClasses:
+    - name: gvisor
+      configRef:
+        name: substrate-gvisor-v7
+  template:
+    labels:
+      example.com/service: substrate
+    nodeSelector:
+      workload-tier: substrate
+      kubernetes.io/arch: amd64
+    tolerations:
+      - key: workload-tier
+        operator: Equal
+        value: substrate
+        effect: NoSchedule
+    resources:
+      requests:
+        cpu: "1"
+        memory: 3Gi
+      limits:
+        cpu: "2"
+        memory: 3Gi
