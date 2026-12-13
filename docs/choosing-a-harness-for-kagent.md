@@ -1,6 +1,6 @@
 # Running Hermes on Kubernetes? What fits on kagent instead
 
-Platform Engineering | December 2026
+By Gabriel Arcas | December 2026 | Code, manifests and test harness: [kagent-harness-lab](https://github.com/agi1clj/kagent-harness-lab)
 
 Teams that try [Hermes Agent](https://github.com/NousResearch/hermes-agent) next to [kagent](https://github.com/kagent-dev/kagent) keep asking two things: can we run Hermes on Kubernetes, and does kagent fit that? The short answer is that most agents do not need Hermes's heavy runtime. The managed kagent harness, or a small bring your own (BYO) harness, usually fits better and costs less. Every agent on kagent 1.x with [Agent Substrate](https://github.com/agent-substrate/substrate) runs inside a harness, the container image that holds the agent loop. We ran Hermes as a plain Kubernetes Deployment, built a small BYO harness, and measured both next to the managed harness on a live cluster. Hermes is not a kagent harness. Its README and install page target a laptop, a small VPS or Docker and do not mention Kubernetes, so this was an experiment, not a supported setup.
 
@@ -8,9 +8,11 @@ Teams that try [Hermes Agent](https://github.com/NousResearch/hermes-agent) next
 
 - **Hermes on Kubernetes is possible, but it is the heavy option.** It ran as a plain Deployment outside the sandbox: a 1,175 MB image, about 18 s per reply and about $0.032 per message in our runs, against 1.7 to 2.0 s and $0.0066 for the managed harness. Choose it only when you need its chat channels and cron.
 - **Start with the managed harness.** It needs no image of your own. Move to BYO when you need your own loop, language or framework.
-- **The prompt and the model choice drive the cost.** In a controlled run of 15 identical messages, managed cost $0.0066 per message, BYO on Sonnet $0.0009, and BYO with a cheap model on the classification step $0.0004. The managed prompt is about 2,900 tokens a call. Ours is 40 to 70.
+- **The prompt and the model choice drive the cost.** In a controlled run of 15 identical messages, managed cost $0.0066 per message, BYO on Sonnet $0.0009, and BYO with a cheap model on the classification step $0.0004 (Claude Haiku 5.5 decides what kind of message it is, Sonnet writes the answer). The managed prompt is about 2,900 tokens a call. Ours is 40 to 70.
 - **State survives, memory does not.** Files in `/data` come back after every message. Process memory does not.
 - **Budget for the platform.** Every message costs 0.84 to 0.97 s before any model work, and 2 of 30 new conversations were rejected even at low load.
+
+![Cost per message for the managed harness, BYO and Hermes](images/cost-per-message.svg)
 
 These are field notes from one cluster, not a benchmark. The official kagent docs describe these options but publish no latency, cost or memory figures, so these numbers are new. Latency figures use five to nine messages each.
 
@@ -86,7 +88,7 @@ Those untagged calls were attributed by client library and time, so treat them a
 
 The prompt drives the price, so the savings come from sending less and from sending it to a cheaper model. In order of expected size:
 
-1. **Route each step to the cheapest model that can do it.** In BYO, the classification call can run on a small model and only the answer on a larger one. In our run this cut cost per message by 58 percent. Part of that came from the small model obeying a short output instruction that Sonnet ignored, so a hard output cap on the big model would also capture some of the saving. The managed harness uses one model per agent.
+1. **Route each step to the cheapest model that can do it.** In BYO, the classification call can run on a small model and only the answer on a larger one. In our run, Claude Haiku 5.5 gave each message a one word label and Claude Sonnet 5.5 wrote the reply. In our run this cut cost per message by 58 percent. Part of that came from the small model obeying a short output instruction that Sonnet ignored, so a hard output cap on the big model would also capture some of the saving. The managed harness uses one model per agent.
 2. **Skip the model call when code can decide.** A fixed branch in a BYO workflow saves a whole call, and its latency with it (1.7 to 1.9 s for a tool call, against 3.1 to 3.3 s in managed).
 3. **Trim the managed prompt.** Fewer tools and a shorter system prompt cut the roughly 2,900 tokens a call carries. This needs no BYO and is the cheapest fix.
 4. **Use prompt caching.** Both harnesses can set cache points. An earlier internal tagging study saw the price per million tokens fall 45 percent after we added them, and we believe caching was the cause. Our spend log has no cache token counts, so we cannot prove it.
@@ -179,6 +181,8 @@ If two rows fit, take the earlier one. Each later row means more work and more u
 
 BYO and managed share the same 3 unrated Go library advisories, so with BYO you own the rebuild when they change. BYO is iterative: each step is a rebuild, a new digest and a GitOps sync. The A2A contract is private, so an image built for one release may need changes for the next.
 
+![Decision flow: which harness fits your agent](images/decision-flow.svg)
+
 This is the whole BYO setup. Values in angle brackets are placeholders.
 
 ```yaml
@@ -199,6 +203,14 @@ spec:
 ```
 
 The Agent points at it with `harnessRef`. The API rejects an image referenced by tag. The upstream test server reads `/config/config.json`, which kagent writes for the harness, and serves A2A on port 80. Check the BYO page of the kagent docs for the current contract. The upstream [test server](https://github.com/kagent-dev/kagent/tree/v1.0.2/go/core/test/byoa2a) is the best starting point.
+
+## What we did not measure
+
+- A Hermes tool call, and a long running Hermes session. Our 18 s figure is for one shot runs only.
+- Any cluster other than ours, any model other than Claude Sonnet 5.5 (and Haiku for the classifier), and any kagent release other than 1.0.2.
+- Large samples. Latency figures use five to nine messages, and the cost run used 15.
+- Prompt caching. We believe it saves money, but our spend log has no cache token counts.
+- Real agent prompts. Ours are small, so the cost gap between managed and BYO will be smaller for a real agent.
 
 ## Reproduce it
 
