@@ -1,6 +1,6 @@
 # Running Hermes on Kubernetes? What fits on kagent instead
 
-Platform Engineering | December 2026
+By Gabriel Arcas | December 2026 | Code, manifests and test harness: [kagent-harness-lab](https://github.com/agi1clj/kagent-harness-lab)
 
 Teams that try [Hermes Agent](https://github.com/NousResearch/hermes-agent) next to [kagent](https://github.com/kagent-dev/kagent) keep asking two things: can we run Hermes on Kubernetes, and does kagent fit that? The short answer is that most agents do not need Hermes's heavy runtime. The managed kagent harness, or a small bring your own (BYO) harness, usually fits better and costs less. Every agent on kagent 1.x with [Agent Substrate](https://github.com/agent-substrate/substrate) runs inside a harness, the container image that holds the agent loop. We ran Hermes as a plain Kubernetes Deployment, built a small BYO harness, and measured both next to the managed harness on a live cluster. Hermes is not a kagent harness. Its README and install page target a laptop, a small VPS or Docker and do not mention Kubernetes, so this was an experiment, not a supported setup.
 
@@ -11,6 +11,8 @@ Teams that try [Hermes Agent](https://github.com/NousResearch/hermes-agent) next
 - **The prompt and the model choice drive the cost.** In a controlled run of 15 identical messages, managed cost $0.0066 per message, BYO on Sonnet $0.0009, and BYO with a cheap model on the classification step $0.0004. The managed prompt is about 2,900 tokens a call. Ours is 40 to 70.
 - **State survives, memory does not.** Files in `/data` come back after every message. Process memory does not.
 - **Budget for the platform.** Every message costs 0.84 to 0.97 s before any model work, and 2 of 30 new conversations were rejected even at low load.
+
+![Cost per message for the managed harness, BYO and Hermes](images/cost-per-message.svg)
 
 These are field notes from one cluster, not a benchmark. The official kagent docs describe these options but publish no latency, cost or memory figures, so these numbers are new. Latency figures use five to nine messages each.
 
@@ -179,6 +181,8 @@ If two rows fit, take the earlier one. Each later row means more work and more u
 
 BYO and managed share the same 3 unrated Go library advisories, so with BYO you own the rebuild when they change. BYO is iterative: each step is a rebuild, a new digest and a GitOps sync. The A2A contract is private, so an image built for one release may need changes for the next.
 
+![Decision flow: which harness fits your agent](images/decision-flow.svg)
+
 This is the whole BYO setup. Values in angle brackets are placeholders.
 
 ```yaml
@@ -199,6 +203,14 @@ spec:
 ```
 
 The Agent points at it with `harnessRef`. The API rejects an image referenced by tag. The upstream test server reads `/config/config.json`, which kagent writes for the harness, and serves A2A on port 80. Check the BYO page of the kagent docs for the current contract. The upstream [test server](https://github.com/kagent-dev/kagent/tree/v1.0.2/go/core/test/byoa2a) is the best starting point.
+
+## What we did not measure
+
+- A Hermes tool call, and a long running Hermes session. Our 18 s figure is for one shot runs only.
+- Any cluster other than ours, any model other than Claude Sonnet 5.5 (and Haiku for the classifier), and any kagent release other than 1.0.2.
+- Large samples. Latency figures use five to nine messages, and the cost run used 15.
+- Prompt caching. We believe it saves money, but our spend log has no cache token counts.
+- Real agent prompts. Ours are small, so the cost gap between managed and BYO will be smaller for a real agent.
 
 ## Reproduce it
 
