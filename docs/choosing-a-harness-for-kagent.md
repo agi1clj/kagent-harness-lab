@@ -11,7 +11,7 @@ Every agent on [kagent](https://github.com/kagent-dev/kagent) 1.x with [Agent Su
 - **State survives, memory does not.** Files in `/data` come back after every message. Process memory does not.
 - **Budget for the platform.** Every message costs 0.84 to 0.97 s before any model work, and 2 of 30 new conversations were rejected even at low load.
 
-These are field notes from one cluster, not a benchmark. Latency figures use five to nine messages each.
+These are field notes from one cluster, not a benchmark. The official kagent docs describe these options but publish no latency, cost or memory figures, so these numbers are new. Latency figures use five to nine messages each.
 
 ## What we ran
 
@@ -94,7 +94,7 @@ Only the first two need your own loop. The last two work with the managed harnes
 
 ## Files survive, memory does not
 
-The platform keeps one actor for each conversation. Each message restores the actor, runs it, checkpoints it and suspends it, so an idle conversation holds no running process. The snapshot is marked `fidelity: volumes`. It saves the files in `/data` and not the process memory. Read the platform's suspend and resume wording as "your files come back, your process does not".
+The platform keeps one actor for each conversation. Each message restores the actor, runs it, checkpoints it and suspends it, so an idle conversation holds no running process. The snapshot is marked `fidelity: volumes`, which the kagent docs call the Data scope. It saves the files in `/data` and not the process memory. Read the platform's suspend and resume wording as "your files come back, your process does not".
 
 We proved it with two counters, one in memory and one in a file under `/data`. Three messages in one conversation gave this:
 
@@ -157,7 +157,7 @@ The `claude` and `codex` harnesses take an empty `spec.claude: {}` or `spec.code
 
 The memory feature (`spec.kagent.memory`) needed three things:
 
-- `database.vectorEnabled: true` in the controller values. With it on, the controller refuses to start unless pgvector is installed, so install pgvector first.
+- `config.database.vectorEnabled: true` in the Helm values. With it on, the controller refuses to start unless pgvector is installed, so install pgvector first.
 - pgvector in the controller database. We used a Crossplane `Extension` resource, because the database role is not a superuser.
 - An embedding model on the model route. Titan v2 accepts 256, 512 or 1024 dimensions, kagent asks for 768, and Bedrock returned a 400 until LiteLLM dropped the `dimensions` parameter for that model.
 
@@ -197,7 +197,7 @@ spec:
       location: s3://<snapshot-bucket>/kagent/
 ```
 
-The Agent points at it with `harnessRef`. The API rejects an image referenced by tag. The image must load `/config/config.json` and serve A2A on port 80. The upstream [test server](https://github.com/kagent-dev/kagent/tree/v1.0.2/go/core/test/byoa2a) is the best starting point.
+The Agent points at it with `harnessRef`. The API rejects an image referenced by tag. The upstream test server reads `/config/config.json`, which kagent writes for the harness, and serves A2A on port 80. Check the BYO page of the kagent docs for the current contract. The upstream [test server](https://github.com/kagent-dev/kagent/tree/v1.0.2/go/core/test/byoa2a) is the best starting point.
 
 ## Reproduce it
 
