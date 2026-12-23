@@ -46,7 +46,7 @@ Our BYO harness is small, so it does less than the managed runtime.
 | Setup | One Harness field | Build an image, pin the digest, write the Harness | A Deployment you run, plus network rules |
 | Take it when | Tools, memory, skills and A2A are enough | You need your own loop, language or framework | You need chat channels and cron |
 
-Hermes pulled its image in 43 s on a fresh node. Its supervisor idled at 32 to 34 MiB. Eight timed one shot runs took 17.9 to 18.8 s, with a median of 18.3 s, after a 47 s warm-up run. Five returned answer text. Three returned only a session ID line, so the time is that of the call, and we did not find out why those three were empty. The 18 s is mostly Hermes restarting its runtime on every `--oneshot` call, so a long running session would be faster, and we did not measure one. Its memory peaked at 666 MiB during a reply and at about 1.2 GiB at cold start, and the container was killed for memory at a 1 GiB limit. To measure it we had to add an ingress rule for one pod on the LiteLLM service, because the service accepts calls only from approved namespaces. We removed the rule afterwards.
+Hermes pulled its image in 43 s on a fresh node. Its supervisor idled at 32 to 34 MiB. Eight timed one shot runs took 17.9 to 18.8 s, with a median of 18.3 s, after a 47 s warm-up run. Five replies started with the answer. Three started with a session ID line. Those three replies were 82 characters long and our log kept only the first 50, so the time is that of the call and we cannot say whether an answer followed. The 18 s is mostly Hermes restarting its runtime on every `--oneshot` call, so a long running session would be faster, and we did not measure one. Its memory peaked at 666 MiB during a reply and at about 1.2 GiB at cold start, and the container was killed for memory at a 1 GiB limit. To measure it we had to add an ingress rule for one pod on the LiteLLM service, because the service accepts calls only from approved namespaces. We removed the rule afterwards.
 
 ## What a message costs in time
 
@@ -210,7 +210,7 @@ The Agent points at it with `harnessRef`. The API rejects an image referenced by
 
 - A Hermes tool call, and a long running Hermes session. Our 18 s figure is for one shot runs only.
 - Any cluster other than ours, any model other than Claude Sonnet 5.5 (and Haiku for the classifier), and any kagent release other than 1.0.2.
-- Why 3 of our 8 Hermes runs returned no answer text.
+- Whether an answer followed the session ID line in 3 of our 8 Hermes runs. Our log kept only the first 50 characters of each reply.
 - Large samples. Latency figures use five to nine messages, and the cost run used 15.
 - Prompt caching. We believe it saves money, but our spend log has no cache token counts.
 - Real agent prompts. Ours are small, so the cost gap between managed and BYO will be smaller for a real agent.
