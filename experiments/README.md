@@ -35,7 +35,7 @@ This folder is an archive. No ArgoCD app reads it, so nothing here deploys. Ever
 1. Move the experiment's `application.yaml` (or `01-lab-agents/kagent-lab.application.yaml`) to `workloads/apps/`. Copy its folder to the path the Application watches, `workloads/config/<folder>`.
 2. The BYO images live in ECR repos named `substrate-*`. The digests in the harness files are the lab builds. Rebuild from `../harness/` with `Dockerfile.slim` if a digest is gone. `lab9` adds `CLASSIFY_MODEL`.
 3. `02-node-loss-restore/` needs the `substrate` NodePool limit raised to 6 CPU and 24 Gi in `your Karpenter NodePool for the worker nodes`, and a manual sync of the `substrate` app. Workers need the `kagent.dev/worker-pool-name` label. Revert both after the test.
-4. `06-hermes/` needs its egress policy and a memory limit of 3 Gi. It also needs an ingress rule on the LiteLLM service for the `<runtime-namespace>` namespace, or a move into an allowed namespace. We did neither, so chat never completed. Set `model_catalog.enabled: false` in the Hermes config to stop its startup calls to the internet.
+4. `06-hermes/` needs its egress policy and a memory limit of 3 Gi. It also needs an ingress rule on the LiteLLM service for the `<runtime-namespace>` namespace, or a move into an allowed namespace. For the timed runs we added a temporary ingress rule for the Hermes pod and removed it after the test. Set `model_catalog.enabled: false` in the Hermes config to stop its startup calls to the internet.
 5. Remove the Application when you finish.
 
 ## Platform changes the memory test needs

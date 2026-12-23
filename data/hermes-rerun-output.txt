@@ -1,0 +1,53 @@
+# Hermes Agent 1.0.3, later rerun of the one shot calls
+# Command: hermes chat -q "<prompt>" --oneshot -Q -m <model>
+# The model endpoint was a simulated OpenAI compatible server that returns a fixed answer.
+# So this file shows what Hermes prints and in which order. It does not show model behaviour.
+# Each run below is the merged standard output and standard error of one call.
+
+## Summary (order of the two lines, and line lengths)
+run1 exit=0 bytes=115 lines=2 order=SESSION>ANSWER lens=[82, 30]
+run2 exit=0 bytes=115 lines=2 order=SESSION>ANSWER lens=[82, 30]
+run3 exit=0 bytes=115 lines=2 order=ANSWER>SESSION lens=[30, 82]
+run4 exit=0 bytes=115 lines=2 order=ANSWER>SESSION lens=[30, 82]
+run5 exit=0 bytes=115 lines=2 order=ANSWER>SESSION lens=[30, 82]
+run6 exit=0 bytes=214 lines=2 order=SESSION>ANSWER lens=[82, 129]
+run7 exit=0 bytes=214 lines=2 order=SESSION>ANSWER lens=[82, 129]
+run8 exit=0 bytes=214 lines=2 order=ANSWER>SESSION lens=[129, 82]
+
+## run1
+session_id: local-75cd19c246ec5f910fab3cb9a101f8cafcdc52b1a570c680e088a51e9036046e
+Hello there, hope you're well.
+
+## run2
+session_id: local-f52c27beb32b26fddc108dd629febfdf25b70908ec41ef0edb26e7a98805f905
+Hello there, hope you're well.
+
+## run3
+Hello there, hope you're well.
+session_id: local-8718e6e4f861d002de028901883fefa02079adbd895b5131d205fe41b219dba6
+
+## run4
+Hello there, hope you're well.
+session_id: local-2e476ba0b127f347f26dd4c050d81dde1e58a21048debb2ca2bae243247607cb
+
+## run5
+Hello there, hope you're well.
+session_id: local-cacf09844867464be34d59fca83344f6000f714a19a2715afbca91a6e2b7197e
+
+## run6
+session_id: local-f693fd69416a6ff06e32f800f9a2bd2443e30b65a3ee2be31e882e6b54fc297e
+A Kubernetes pod is the smallest deployable unit in Kubernetes, a group of one or more containers that share network and storage.
+
+## run7
+session_id: local-80fea4aeae832a287a962e1bdc928b7d98adb35f5ec983752a234d22a851bb7b
+A Kubernetes pod is the smallest deployable unit in Kubernetes, a group of one or more containers that share network and storage.
+
+## run8
+A Kubernetes pod is the smallest deployable unit in Kubernetes, a group of one or more containers that share network and storage.
+session_id: local-8849eeba824c1b7a844ab0f5a760c13d67c344873437db9367626590fce4cba7
+
+## Trial call with the two streams kept apart
+### standard output
+Hello there, hope you're well.
+### standard error
+session_id: local-150c9d727d4e6c7b9c114a1d4f73ad01af6d1b5679aa63c7fbd27ed420409822
