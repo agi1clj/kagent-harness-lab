@@ -14,7 +14,7 @@ This folder is an archive. No ArgoCD app reads it, so nothing here deploys. Ever
 | `03-failure-modes/` | Three broken agents: missing model config, missing image digest, wrong command | The Agent status text | `ReferenceResolutionFailed`, `GoldenActorCrashed` with and without a cause |
 | `04-sandbox-probe/` | A `claude` harness agent that runs shell checks in its own sandbox | The sandbox, from a kagent shipped harness | Isolation rows match BYO. Root mounts writable and a shell is present |
 | `05-token-cost/` | Three agents with their own LiteLLM tags: managed, BYO on Sonnet, BYO with Haiku on the classify step | Dollar cost per message, same task | Managed $0.0066, BYO $0.0009, BYO with Haiku $0.0004 per message |
-| `06-hermes/` | Hermes Agent as a plain Deployment with one narrow network policy to LiteLLM | Image pull, idle and working memory, chat latency | 43 s image pull, 32 to 34 MiB idle, 666 MiB per reply, 1.2 GiB at cold start. Killed by OOM at a 1 Gi limit. A one shot reply took a median 18.1 s (8 runs), about $0.032 per call. It needed one temporary ingress rule on the LiteLLM service for the Hermes pod, removed afterwards. |
+| `06-hermes/` | Hermes Agent as a plain Deployment with one narrow network policy to LiteLLM | Image pull, idle and working memory, chat latency | 43 s image pull, 32 to 34 MiB idle, 666 MiB per reply, 1.2 GiB at cold start. Killed by OOM at a 1 Gi limit. A one shot reply took a median 18.3 s (8 runs), about $0.032 per call. It needed one temporary ingress rule on the LiteLLM service for the Hermes pod, removed afterwards. |
 | `../harness/` | The Go BYO harness, its Dockerfile and the test scripts | Source for every BYO result | `CLASSIFY_MODEL` picks a cheaper model for the classify step |
 
 ## Agents
