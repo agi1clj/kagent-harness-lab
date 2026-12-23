@@ -36,11 +36,32 @@ These are field notes from one cluster, not a benchmark.
 
 ## Run it
 
-1. Build the harness image from `harness/` (see its `Dockerfile.slim`) and push it to a registry your worker pool can read.
-2. Pick an experiment folder, replace the `<placeholders>` in its manifests, and apply them with your GitOps tool.
-3. Send A2A messages with `harness/a2a.sh` and `harness/one.sh`. The post lists the log lines that hold the timings.
+You need a cluster with kagent 1.0.2 and Agent Substrate, a model route the agents can reach, a registry your worker pool can pull from, and an MCP server with a `pods_list_in_namespace` tool. The manifests expect a `ModelConfig` named `sonnet-litellm-model-config`, a `RemoteMCPServer` named `k8s-mcp` and a worker pool named `kagent`.
 
-Every experiment ran as a temporary change and was removed afterwards.
+1. Build the harness image. Copy `harness/byolab-main.go` to `go/core/test/byolab/main.go` in a checkout of the [kagent repository](https://github.com/kagent-dev/kagent) at `v1.0.2`. Run this from the root of that checkout, with the `harness/Dockerfile.slim` of this repository, then push the image:
+
+   ```bash
+   docker build --platform linux/amd64 --build-arg BUILD_PACKAGE=core/test/byolab/main.go -t <registry>/kagent-byolab:<tag> -f Dockerfile.slim ./go
+   ```
+
+2. Pick an experiment folder and replace each `<placeholder>` in its manifests with your namespace, registry, image digest and snapshot bucket. Apply the folder with your GitOps tool.
+3. Replace `<runtime-namespace>` in `harness/a2a.sh` with your namespace. The scripts post to `localhost:18083`, so forward that port to the kagent controller:
+
+   ```bash
+   kubectl -n kagent port-forward svc/kagent-controller 18083:8083
+   ```
+
+4. Send messages. `one.sh` prints the context ID, the wall time and the reply. `turns.sh` sends `<n>` messages in one conversation.
+
+   ```bash
+   harness/one.sh <agent> "<text>"
+   ```
+
+   ```bash
+   harness/turns.sh <agent> <n>
+   ```
+
+The post lists the log lines that hold the timings. Every experiment ran as a temporary change and was removed afterwards.
 
 ## Community
 
