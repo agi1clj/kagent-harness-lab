@@ -31,7 +31,7 @@ These are field notes from one cluster, not a benchmark.
 | Path | Contents |
 |---|---|
 | [docs/](docs) | The post and its figures |
-| [harness/](harness) | The Go BYO harness, its Dockerfile and the test scripts |
+| [harness/](harness) | The Go BYO harness, its Dockerfile, the test scripts and a tool failure test |
 | [experiments/](experiments) | One folder per experiment, with manifests and an index of results |
 
 ## Run it

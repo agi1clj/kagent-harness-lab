@@ -46,7 +46,7 @@ Our BYO harness is small, so it does less than the managed runtime.
 | Setup | One Harness field | Build an image, pin the digest, write the Harness | A Deployment you run, plus network rules |
 | Take it when | Tools, memory, skills and A2A are enough | You need your own loop, language or framework | You need chat channels and cron |
 
-Hermes pulled its image in 43 s on a fresh node. Its supervisor idled at 32 to 34 MiB. Eight timed one shot runs took 17.9 to 18.8 s, with a median of 18.3 s, after a 47 s warm-up run. Five replies started with the answer. Three started with a session ID line. Those three replies were 82 characters long and our log kept only the first 50, so the time is that of the call and we cannot say whether an answer followed. The LiteLLM log shows one successful model call for each of the eight runs, those three included, so the model responded every time. The 18 s is mostly Hermes restarting its runtime on every `--oneshot` call, so a long running session would be faster, and we did not measure one. Its memory peaked at 666 MiB during a reply and at about 1.2 GiB at cold start, and the container was killed for memory at a 1 GiB limit. To measure it we had to add an ingress rule for one pod on the LiteLLM service, because the service accepts calls only from approved namespaces. We removed the rule afterwards.
+Hermes pulled its image in 43 s on a fresh node. Its supervisor idled at 32 to 34 MiB. Eight timed one shot runs took 17.9 to 18.8 s, with a median of 18.3 s, after a 47 s warm-up run. Our log showed an answer for five runs and only a session ID line for three. The cause was our own logging. Hermes prints the answer to standard output and a session ID line to standard error, and our script merged the two streams and kept one line. In a later rerun of the same Hermes version, all eight replies held both lines, and their order changed from run to run. The LiteLLM log also shows one successful model call for each of the eight December runs. The 18 s is mostly Hermes restarting its runtime on every `--oneshot` call, so a long running session would be faster, and we did not measure one. Its memory peaked at 666 MiB during a reply and at about 1.2 GiB at cold start, and the container was killed for memory at a 1 GiB limit. To measure it we had to add an ingress rule for one pod on the LiteLLM service, because the service accepts calls only from approved namespaces. We removed the rule afterwards.
 
 ## What a message costs in time
 
@@ -146,6 +146,8 @@ The isolation rows match. The differences come from the harness image. These ran
 
 **Empty replies.** 1 of 20 BYO workflow replies came back with no text, even though both model calls had finished. Check for empty text in your own harness.
 
+**Tool failures.** We later tested the harness tool call against a test server ([`harness/tool_failure_test.go`](../harness/tool_failure_test.go)). A refused connection fails the task at once and returns the error text. A tool that does not answer fails the task after 20 seconds. An error that the tool reports inside its result comes back as normal output, because our harness does not check for it. There is no retry in any of these cases.
+
 **Failures.** We deployed three broken agents and read the Agent status.
 
 | Fault | What the Agent status says |
@@ -210,7 +212,6 @@ The Agent points at it with `harnessRef`. The API rejects an image referenced by
 
 - A Hermes tool call, and a long running Hermes session. Our 18 s figure is for one shot runs only.
 - Any cluster other than ours, any model other than Claude Sonnet 5.5 (and Haiku for the classifier), and any kagent release other than 1.0.2.
-- Whether an answer followed the session ID line in 3 of our 8 Hermes runs. Our log kept only the first 50 characters of each reply.
 - Large samples. Latency figures use five to nine messages, and the cost run used 15.
 - Prompt caching. We believe it saves money, but our spend log has no cache token counts.
 - Real agent prompts. Ours are small, so the cost gap between managed and BYO will be smaller for a real agent.
